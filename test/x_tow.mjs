@@ -1,0 +1,3 @@
+// 車×枝打ち：木を背にして掛ける→引く、を枯れ枝が無くなるまで
+import {world,runner} from './env.mjs';import {MACHINES} from '../src/machines.js';import {TASKS} from '../src/tasks.js';import {removeJoint} from '../src/core.js';
+world();const ev={};const t=TASKS.prune.make({event:k=>ev[k]=(ev[k]||0)+1});for(const a of [0,1.6,3.9,5.5,4.7,2.4,.8,3.1]){if(t.progress().n>=4)break;const r=4.3,m=MACHINES.car.make({pos:{x:Math.sin(a)*r,y:0,z:-1.6+Math.cos(a)*r},yaw:a+Math.PI}),run=runner(m,t);run(.4);m.toggleTow();const b=t.branches.find(b=>b.rb===m.tow?.b);let mx=0;for(let i=0;i<70;i++){run(.05,{KeyW:1,ShiftLeft:1});mx=Math.max(mx,m.tow?.T||0)}console.log('方角',a,'掛けた枝',b?.dead?'枯れ枝':'元気な枝','最大張力',mx.toFixed(0)+'N',t.progress().n+'/4',JSON.stringify(ev));if(m.tow)m.toggleTow()}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>機械ちがい</title>
+<style>
+:root{--paper:#e9e4d6;--ink:#1f1d1a;--sub:#6b655a;--rule:#9b9485;--pen:#22397a;--red:#b0261c;--dash:#191a1a;
+--min:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN",serif;--got:"BIZ UDPGothic","Yu Gothic","Hiragino Sans",sans-serif;--num:"Bahnschrift","DIN Alternate","BIZ UDGothic",sans-serif;--hand:"UD Digi Kyokasho N-R","UD Digi Kyokasho NK-R","YuKyokasho","Klee One",cursive}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#222;color:var(--ink);font:14px/1.6 var(--got)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.screen{position:fixed;inset:0}[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+/* 表題 */
+#title{color:#fff;padding:7vh 6vw;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}#title>*{pointer-events:auto}
+#title h1{font:700 clamp(44px,6.4vw,92px)/1.1 var(--min);margin:0;letter-spacing:.04em;text-shadow:0 1px 14px #0006}
+#title p{margin:.5em 0 0;font-size:15px;text-shadow:0 1px 6px #000a}
+#title nav{display:flex;flex-direction:column;gap:12px;align-items:flex-start}#title nav button{font-size:18px;text-shadow:0 1px 6px #000b;border-bottom:1px solid transparent;padding:2px 0}#title nav button:hover{border-color:#fff}#title nav span{font-size:13px;margin-left:1em}
+/* 紙 */
+.desk{overflow:auto;padding:4vh 16px;display:grid;justify-items:center;align-items:start;background:#2a2926b8}
+.paper{background:var(--paper);width:min(820px,100%);padding:34px 40px 30px;box-shadow:0 2px 3px #0005,0 18px 50px #0007;font-size:14px}
+.paper h2{font:700 25px/1.2 var(--min);letter-spacing:.42em;text-align:center;margin:0 0 4px;padding-left:.42em}
+.no{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--rule);padding:7px 10px;font-weight:400;text-align:left;vertical-align:top}th{color:var(--sub);font-size:12px;white-space:nowrap;width:86px}
+.form{border:2px solid var(--ink)}.pen{font-family:var(--hand);color:var(--pen);font-size:17px;line-height:1.45}
+.keys{columns:2;column-gap:26px;margin:2px 0 0;padding:0;list-style:none;font-size:13px}.keys li{break-inside:avoid;display:flex;gap:10px;padding:2px 0}.keys b{font:600 13px var(--num);min-width:52px;letter-spacing:.06em}
+.act{display:flex;gap:26px;align-items:center;margin-top:20px}.act button{border-bottom:1px solid var(--rule);padding:4px 2px}.act button:hover{border-color:var(--ink)}.act .go{background:var(--ink);color:var(--paper);border:0;padding:11px 26px;font-size:15px}.act .go:hover{background:#000}
+/* 配車表 */
+#board td{padding:0;width:20%}#board th{width:auto;vertical-align:middle;color:var(--ink);font-size:14px;line-height:1.35}#board th small{display:block;color:var(--sub);font-size:11px}#board td button{display:flex;justify-content:space-between;align-items:center;width:100%;height:74px;padding:0 12px}#board td button:hover{background:#d9d2bf}#board .fit{font:500 21px var(--num)}#board .fit i{font:12px var(--got);color:var(--sub);margin-left:2px}
+.seal{display:inline-grid;place-items:center;width:40px;height:40px;border:2px solid var(--red);border-radius:50%;color:var(--red);font:700 19px/1 var(--min);transform:rotate(-9deg);opacity:.86}.seal.w{font-size:14px}
+#rSeal .seal{width:92px;height:92px;border-width:3px;font-size:46px}#rSeal .seal.w{font-size:31px}
+/* 作業中 */
+#hud{pointer-events:none;color:#fff}
+#slip{position:absolute;left:20px;top:20px;background:var(--paper);color:var(--ink);padding:10px 16px 11px;width:250px;box-shadow:0 1px 2px #0006,0 6px 18px #0004;font-size:12.5px;line-height:1.5}
+#slip b{font:700 15px var(--min);display:block}#slip .n{font:500 26px/1.2 var(--num);margin-top:4px}#slip .n i{font:12px var(--got);margin-left:3px;color:var(--sub)}#slip .t{float:right;font:500 14px var(--num);color:var(--sub);margin-top:12px}#pens{color:var(--red)}
+#keysheet{position:absolute;right:20px;top:20px;background:var(--dash);padding:12px 18px;font-size:12.5px;transition:opacity .6s;list-style:none;margin:0}#keysheet.off{opacity:0}#keysheet li{display:flex;gap:12px;padding:1.5px 0}#keysheet b{font:600 13px var(--num);min-width:50px;color:#f0c24a;letter-spacing:.06em}#keysheet .sep{border-top:1px solid #444;margin-top:7px;padding-top:7px}
+#cap{position:absolute;left:0;right:0;bottom:112px;text-align:center;font-size:20px;line-height:1.5;text-shadow:0 0 3px #000,0 1px 5px #000,0 0 14px #0009;padding:0 12vw;transition:opacity .5s}
+#dash{position:absolute;left:0;right:0;bottom:0;height:82px;background:var(--dash);display:flex;align-items:stretch;border-top:1px solid #3a3b3a}
+#dash .who{padding:16px 24px;min-width:230px;border-right:1px solid #353635;font-size:14px;line-height:1.45}#dash .who small{display:block;color:#9a9b96;font-size:11.5px}
+#gauges{display:flex;flex:1;min-width:0}.g{padding:12px 20px 0;border-right:1px solid #2c2d2c;min-width:112px}.g span{display:block;font-size:11px;color:#a5a69f}.g b{font:500 25px/1.15 var(--num);font-variant-numeric:tabular-nums}.g i{font:11px var(--num);color:#a5a69f;margin-left:4px}.g u{display:block;height:3px;background:#363736;margin-top:5px}.g u s{display:block;height:100%;background:#d9dad2;max-width:100%}.g u s.hi{background:#e0452f}
+#dash .sys{padding:14px 22px;font-size:11.5px;color:#a5a69f;line-height:1.75;white-space:nowrap}#dash .sys b{font:600 12px var(--num);color:#fff;margin-right:6px}
+#pause{position:absolute;inset:0;pointer-events:auto;background:#1a1a19b0;display:grid;place-items:center;color:var(--ink)}#pause .paper{width:300px;padding:24px 30px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}#pause button{border-bottom:1px solid var(--rule);width:100%;padding:6px 0}
+#result .paper{width:min(640px,100%)}#rTop{display:flex;justify-content:space-between;align-items:center}td.r{text-align:right;font:500 16px var(--num)}
+.err{position:fixed;inset:20px;z-index:9;background:var(--paper);padding:20px;white-space:pre-wrap}
+@media(max-width:900px){#dash .sys,.g:nth-child(n+4){display:none}#dash .who{min-width:150px;padding:14px}.paper{padding:22px 16px}.keys{columns:1}#board td button{height:60px;flex-direction:column;justify-content:center;padding:0 4px}#cap{font-size:16px;padding:0 5vw}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<section class="screen" id="title"><div><h1>機械ちがい</h1><p>人工知能 KAI-7 の派遣記録</p></div><nav><button id="btnGo" type="button"></button><button id="btnBoard" type="button">配車表から選ぶ</button><button id="btnMute" type="button"></button></nav></section>
+<section class="screen desk" id="matrix" hidden><div class="paper"><h2>配車表</h2><div class="no"><span>数字は派遣元が見積もった適合率。判は最高評価。</span></div><table class="form" id="board"></table><div class="act"><button id="btnBack" type="button">表紙へ戻る</button></div></div></section>
+<section class="screen desk" id="brief" hidden><div class="paper" id="order"></div></section>
+<section class="screen" id="hud" hidden>
+  <div id="slip"><b id="tName"></b><span id="tGoal"></span><div><span class="t" id="tTime"></span><div class="n" id="tNum"></div></div><div id="pens"></div></div>
+  <ul id="keysheet"></ul><div id="cap"></div>
+  <div id="dash"><div class="who"><span id="mName"></span><small id="mMaker"></small></div><div id="gauges"></div><div class="sys"><b>Tab</b>操作表　<b>V</b>視点<br><b>B</b>機械を起こす　<b>Esc</b>中断</div></div>
+  <div id="pause" hidden><div class="paper"><button id="pResume" type="button">作業に戻る</button><button id="pRetry" type="button">最初からやり直す</button><button id="pEnd" type="button">切り上げて日報を書く</button><button id="pMenu" type="button">配車表へ戻る</button></div></div>
+</section>
+<section class="screen desk" id="result" hidden><div class="paper" id="report"></div></section>
+<!--SCRIPT-->
+</body></html>

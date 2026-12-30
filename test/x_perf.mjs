@@ -1,0 +1,2 @@
+import {world,runner} from './env.mjs';import {MACHINES} from '../src/machines.js';import {TASKS} from '../src/tasks.js';
+world();const t=TASKS.soil.make({event(){}}),m=MACHINES.excavator.make(t.spawn),run=runner(m,t);for(let i=0;i<7;i++){const a=performance.now();run(1);console.log(i+1+'秒目','1コマ(1/60秒)あたり',((performance.now()-a)/60).toFixed(1)+'ms','動いている粒',t.grains.filter(g=>!g.isSleeping()).length)}

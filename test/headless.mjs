@@ -1,0 +1,4 @@
+// 16通りを組み立て、放置・操作しても壊れないか
+import {core,world,runner,P} from './env.mjs';import {MACHINES} from '../src/machines.js';import {TASKS} from '../src/tasks.js';const {G}=core;let bad=0;
+for(const t in TASKS)for(const id in MACHINES){world();const ev={};const task=TASKS[t].make({event:k=>ev[k]=(ev[k]||0)+1}),m=MACHINES[id].make(task.spawn),run=runner(m,task);const a=performance.now();run(3);const idle=JSON.stringify(ev),pi=JSON.stringify(task.penalties().map(p=>p[1]));const ms=(performance.now()-a)/3;run(1.5,{KeyW:1,KeyI:1,KeyJ:1});run(1,{KeyA:1,KeyO:1,KeyG:1});let nan=0;for(const l of G.links){const p=l.rb.translation();if(!Number.isFinite(p.x+p.y+p.z)||Math.abs(p.y)>60)nan++}const ok=!nan&&idle==='{}';if(!ok)bad++;console.log(ok?'ok ':'NG ',(t+'/'+id).padEnd(18),'放置3秒:',idle,pi,'操作後:',JSON.stringify(ev),P(m.chassis),'NaN',nan,'計算',(ms/10).toFixed(0)+'%')}
+console.log(bad?bad+' 件が不合格':'16通りすべて合格');

@@ -1,0 +1,17 @@
+{
+  "name": "kikai-chigai",
+  "version": "1.0.0",
+  "description": "機械ちがい：体に合わない機械へ派遣されるAIの物理シミュレーションゲーム",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test/headless.mjs"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  },
+  "private": true
+}
