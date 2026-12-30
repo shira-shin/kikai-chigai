@@ -93,6 +93,7 @@ function laundry(ctx) {
     update(dt) { decay(dt); const p = ws.translation(), v = ws.linvel(); still = Math.abs(p.x - Z.x) < .30 && Math.abs(p.z - Z.z) < .30 && up(ws).y > .94 && Math.hypot(v.x, v.y, v.z) < .06 ? still + dt : 0 },
     progress() { const d = dist(), t = up(ws).y < .7; return { value: still > 1 ? 1 : Math.max(0, Math.min(.95, 1 - d / d0)), n: d.toFixed(1), unit: 'm', label: '防水パンまで', note: t ? '横倒しになっている' : '' } },
     penalties() { return [['壊した家具', br.filter(b => b.broken).length, 120], ['洗濯機のへこみ', wi.dents, 60], ['壁・天井の穴', holes.n, 90]] },
+    solid(on) { for (const w of walls) for (const m of w.ms) { if (on) { m.keep = m.opacity; m.opacity = 1; m.depthWrite = true } else { m.opacity = m.keep ?? 1; m.depthWrite = m.opacity > .9 } } },
     onCamera(c) { for (const w of walls) { const out = (w.z < -1 && c.z < -Dp) || (w.z > 1 && c.z > Dp) || (w.x < -1 && c.x < -W) || (w.x > 1 && c.x > W); for (const m of w.ms) { m.transparent = true; m.opacity += ((out ? .06 : 1) - m.opacity) * .25; m.depthWrite = m.opacity > .9 } } } };
 }
 

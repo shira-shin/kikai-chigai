@@ -12,15 +12,16 @@ const arch = (f, c) => { const d = Math.abs(f - c); return d < .348 ? R + .012 +
 const sideX = (f, y) => { const t = (y - .56) / .40; return wid(f) - .045 * t * t - .02 * Math.max(0, t) ** 3 + .006 * Math.exp(-(((y - .79) / .03) ** 2)) };
 function grid(nu, nv, fn, flip) { const p = [], uv = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = fn(i / nu, j / nv); p.push(q[0], q[1], -q[2]); uv.push(i / nu, j / nv) } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; flip ? ix.push(a, c, b, b, c, d) : ix.push(a, b, c, b, d, c) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g }
 const lerp = (a, b, t) => a + (b - a) * t;
+let CP; // 客室まわりの外板。運転席から見るときだけ消す
 function shell() {
   for (const k of ['carPaint', 'plastic', 'hose', 'tint', 'lampW', 'lampO', 'lampR']) M[k]().side = THREE.DoubleSide;
-  const B = new Build(), P = M.carPaint(), K = M.plastic(), Bk = M.hose(), gl = M.tint();
+  const B = new Build(), P = M.carPaint(), K = M.plastic(), Bk = M.hose(), gl = M.tint(); CP ??= P.clone(); B.add(box(1.34, .20, .46, .05, .03), K, [0, .80, .74]).add(box(.34, .10, .16, .04), K, [.36, .92, .62]).add(new THREE.TorusGeometry(.18, .014, 10, 36), Bk, [.36, .86, .40], [-.42, 0, 0]).add(box(.32, .03, .03), Bk, [.36, .86, .40]);
   for (const s of [-1, 1]) {
     const fl = s < 0, S = (f0, f1, y0, y1, o, mat, nu = 24, nv = 8) => B.add(grid(nu, nv, (u, v) => { const f = lerp(f0, f1, u), y = lerp(typeof y0 === 'function' ? y0(f) : y0, typeof y1 === 'function' ? y1(f) : y1, v); return [s * (sideX(f, y) + o), y, f] }, fl), mat);
     S(-2.22, 2.12, yBot, yTop, 0, P, 260, 14);
     // 肩の面・側窓まわり
     B.add(grid(90, 3, (u, v) => { const f = lerp(-1.66, .92, u), y = yTop(f); return [s * lerp(sideX(f, y), .70, v), y + .022 * Math.sin(v * 1.57), f] }, fl), P);
-    const gh = (u, v, o = 0) => { const f = lerp(lerp(-1.64, -.99, v), lerp(.88, .13, v), u), y = lerp(yTop(f) + .02, 1.395, v); return [s * (lerp(.70, .555, v) + .018 * Math.sin(v * 3.14) + o), y, f] }; B.add(grid(60, 10, (u, v) => gh(u, v), fl), P);
+    const gh = (u, v, o = 0) => { const f = lerp(lerp(-1.64, -.99, v), lerp(.88, .13, v), u), y = lerp(yTop(f) + .02, 1.395, v); return [s * (lerp(.70, .555, v) + .018 * Math.sin(v * 3.14) + o), y, f] }; B.add(grid(60, 10, (u, v) => gh(u, v), fl), CP); B.add(tube([[s * .675, .95, .86], [s * .62, 1.19, .50], [s * .535, 1.385, .13]], .026, 20, 8), K).add(tube([[s * .69, .95, -.22], [s * .53, 1.385, -.30]], .035, 12, 8), K);
     for (const [a, b, c, d] of [[.095, .115, .50, .495], [.525, .52, .955, .925]]) B.add(grid(26, 8, (u, v) => { const vv = lerp(.05, .90, v); return gh(lerp(lerp(a, b, v), lerp(c, d, v), u), vv, .004) }, fl), gl);
     const ln = (pts) => B.add(tube(pts.map(([f, y]) => [s * (sideX(f, y) + .0005), y, f]), .0028, 40, 5), Bk), col = (f, lean = 0) => { const p = []; for (let i = 0; i <= 8; i++) { const y = lerp(yBot(f) + .02, yTop(f), i / 8); p.push([f + lean * (y - .6), y]) } return p };
     ln(col(.80, -.05)); ln(col(-.20)); { const p = []; for (let i = 0; i <= 10; i++) { const y = lerp(.52, yTop(-1.1), i / 10); p.push([-1.22 + .16 * Math.exp(-(((y - .52) / .16) ** 2)) + .02, y]) } ln(p) } ln([[-.92, .235], [-.2, .235], [.80, .235]]); ln([[1.66, .30], [1.72, .56], [1.78, .60]]); ln([[-1.70, .30], [-1.76, .60], [-1.80, .72]]);
@@ -31,7 +32,7 @@ function shell() {
   }
   const X = (f0, f1, nu, nv, fn, mat) => B.add(grid(nu, nv, (u, v) => { const f = lerp(f0, f1, v), t = u * 2 - 1; return fn(f, t, v) }), mat), over = (f, t) => { const y = yTop(f); return [t * sideX(f, y), y + (yCen(f) - y) * (1 - Math.abs(t) ** 2.6), f] };
   X(.80, 2.12, 30, 44, over, P); X(-2.22, -1.55, 30, 20, over, P);
-  const bow = (t) => 1 - t * t; X(0, 1, 26, 12, (f, t, v) => [t * lerp(.70, .555, v), lerp(.945 + .045 * bow(t), 1.395 + .035 * bow(t), v) + .02 * Math.sin(v * 3.14), lerp(.88 + .13 * bow(t), .13 + .07 * bow(t), v)], P); X(0, 1, 26, 12, (f, t, v) => { t *= .93; v = lerp(.04, .93, v); return [t * lerp(.70, .555, v), lerp(.945 + .045 * bow(t), 1.395 + .035 * bow(t), v) + .02 * Math.sin(v * 3.14) + .003, lerp(.88 + .13 * bow(t), .13 + .07 * bow(t), v) + .004] }, gl);
+  const bow = (t) => 1 - t * t; X(0, 1, 26, 12, (f, t, v) => [t * lerp(.70, .555, v), lerp(.945 + .045 * bow(t), 1.395 + .035 * bow(t), v) + .02 * Math.sin(v * 3.14), lerp(.88 + .13 * bow(t), .13 + .07 * bow(t), v)], CP); X(0, 1, 26, 12, (f, t, v) => { t *= .93; v = lerp(.04, .93, v); return [t * lerp(.70, .555, v), lerp(.945 + .045 * bow(t), 1.395 + .035 * bow(t), v) + .02 * Math.sin(v * 3.14) + .003, lerp(.88 + .13 * bow(t), .13 + .07 * bow(t), v) + .004] }, gl);
   B.add(grid(26, 12, (u, v) => { const t = 1 - u * 2; return [t * lerp(.70, .555, v), lerp(1.0 + .035 * bow(t), 1.395 + .035 * bow(t), v) + .025 * Math.sin(v * 3.14), lerp(-1.64 - .06 * bow(t), -.99 - .05 * bow(t), v)] }), P).add(grid(26, 12, (u, v) => { const t = (1 - u * 2) * .90; v = lerp(.07, .92, v); return [t * lerp(.70, .555, v), lerp(1.0 + .035 * bow(t), 1.395 + .035 * bow(t), v) + .025 * Math.sin(v * 3.14) + .004, lerp(-1.64 - .06 * bow(t), -.99 - .05 * bow(t), v) - .004] }), gl);
   X(-.99, .13, 26, 26, (f, t, v) => [t * .555, 1.395 + .035 * bow(t) + .04 * Math.sin(v * 3.14) * (.35 + .65 * bow(t)), f + bow(t) * lerp(-.05, .07, v)], P);
   // 前後のバンパー面
@@ -71,11 +72,12 @@ export function car(spawn) {
       if (pressed.KeyG) this.toggleTow(); tow?.step(dt); this.v = v; this.gearName = rev ? 'R' : idle ? 'N' : gear; A.setHum('engine', Math.min(1, rpm / 6200), gas);
     },
     toggleTow() {
-      if (tow) { tow.remove(); tow = null; A.beep(440); return } const H = wp(rb, HK); let best = null, bd = 3.2, an = null, len = 0; for (const l of G.links) { const b = l.rb; try { if (!b.isDynamic() || parts.includes(b) || W.some(w => w.rb === b) || b.mass() < .3) continue; const a = b.userData?.ropeAnchor || { x: 0, y: -.1, z: 0 }, r0 = wp(b, a).distanceTo(H), d = r0 - (G.colliderInfo.get(b.collider(0).handle)?.dead ? 1.5 : 0); if (r0 < 3.2 && d < bd) { bd = d; len = r0; best = b; an = a } } catch { } }
+      if (tow) { tow.remove(); tow = null; A.beep(440); return } const H = wp(rb, HK); let best = null, bd = 3.2, an = null, len = 0; for (const l of G.links) { const b = l.rb; try { if (!b.isDynamic() || parts.includes(b) || W.some(w => w.rb === b) || b.mass() < .3) continue; const a = b.userData?.ropeAnchor || { x: 0, y: -.1, z: 0 }, r0 = wp(b, a).distanceTo(H), d = r0 - ((i => i?.dead && !i.off ? 1.5 : i?.off ? -9 : 0)(G.colliderInfo.get(b.collider(0).handle))); if (r0 < 3.2 && d < bd) { bd = d; len = r0; best = b; an = a } } catch { } }
       if (!best) { A.beep(220); this.note = '届く範囲に掛けられる物がない（後ろのフックから3.2m以内）'; return } tow = new Rope(rb, HK, best, an, Math.max(1.4, len + .15), { K: 60000, C: 900, r: .009, mat: M.red() }); A.beep(880);
     },
     draw() { tow?.draw() }, wheels: W, get tow() { return tow },
     gauges() { return [['速度', Math.abs((this.v || 0) * 3.6).toFixed(0), 'km/h', Math.abs(this.v || 0) / 16], ['エンジン', Math.round(rpm / 50) * 50, 'rpm', rpm / 6200], ['ギア', this.gearName ?? 'N', '', 0], ['ロープ張力', tow ? Math.round(tow.T / 10) * 10 : '—', tow ? 'N' : '', tow ? tow.T / 8000 : 0]] },
+    get steer() { return steer }, inside(on) { const g = M.tint(); if (g.transparent !== on) { g.transparent = on; g.needsUpdate = true } g.opacity = on ? .16 : 1; g.depthWrite = !on; CP.visible = !on },
     cockpit() { return { pos: wp(rb, FY(-.28, 1.16, .36)), dir: wd(rb, { x: 0, y: -.1, z: -1 }), up: wd(rb, { x: 0, y: 1, z: 0 }) } },
   }; return m;
 }

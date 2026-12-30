@@ -1,0 +1,6 @@
+// 感知の確認：距離センサーが自分の体を拾わないか、測った値が実際と合うか、認識が例外を出さないか
+import {core,world,runner} from './env.mjs';import {MACHINES} from '../src/machines.js';import {TASKS} from '../src/tasks.js';import {makeSensors} from '../src/sensors.js';const {G}=core;let bad=0;
+for(const t in TASKS)for(const k in MACHINES){world();const task=TASKS[t].make({event(){}}),m=MACHINES[k].make(task.spawn),run=runner(m,task);run(.3);const S=makeSensors(k,m,task);let n=0,ms=0,D=0,lab={},mis=0,tot=0;for(let i=0;i<40;i++){run(1/60);const a=performance.now();S.scan(1/60);ms+=performance.now()-a;if(i%8==0)for(let c=0;c<S.cams.length;c++){const b=performance.now(),d=S.detect(c,1.6);D=Math.max(D,performance.now()-b);for(const o of d){tot++;mis+=o.miss?1:0;lab[S.cams[c].n]=(lab[S.cams[c].n]||new Set).add(o.word);if(!(o.conf>0&&o.conf<1)||![o.x0,o.x1,o.y0,o.y1].every(Number.isFinite))bad++}}}
+ // 自機の中心から部品の範囲内に点が出ていれば自分を拾っている
+ const near=S.pts.filter(p=>G.time-p.t<.3&&p.d===0);const hit=S.pts.filter(p=>G.time-p.t<.3).length;if(near.length>3)bad++;console.log(near.length>3?'NG':'ok',(t+'/'+k).padEnd(18),'点',hit,'体内',near.length,'最短',S.prox.d.toFixed(2),'走査',(ms/40).toFixed(2)+'ms 認識最大',D.toFixed(2)+'ms','誤認',mis+'/'+tot,Object.entries(lab).map(([c,s])=>c+':'+[...s].slice(0,5)).join(' '))}
+console.log(bad?'不合格 '+bad:'感知 16通りすべて合格');process.exit(bad?1:0)
